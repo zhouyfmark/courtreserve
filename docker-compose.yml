@@ -1,0 +1,67 @@
+# Docker Compose configuration for running tests
+version: '3.8'
+
+services:
+  # Main test runner
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/app
+      - test-cache:/root/.cache
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TEST_COURT_SITE_URL=http://mock-service:8080
+      - TEST_COURT_USERNAME=testuser
+      - TEST_COURT_PASSWORD=testpass
+    depends_on:
+      - mock-service
+    command: pytest tests/ -v --cov=courtreserve --cov-report=term-missing --cov-report=html
+
+  # Unit tests only
+  test-unit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/app
+      - test-cache:/root/.cache
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: pytest tests/unit/ -v -m "not slow" --cov=courtreserve --cov-report=term-missing
+
+  # Integration tests only
+  test-integration:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/app
+      - test-cache:/root/.cache
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TEST_COURT_SITE_URL=http://mock-service:8080
+      - TEST_COURT_USERNAME=testuser
+      - TEST_COURT_PASSWORD=testpass
+    depends_on:
+      - mock-service
+    command: pytest tests/integration/ -v -m integration
+
+  # Mock booking service for integration tests
+  mock-service:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ./tests/mock_service:/app
+    ports:
+      - "8080:8080"
+    command: python -m http.server 8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  test-cache:
