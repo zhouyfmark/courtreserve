@@ -2,27 +2,26 @@
 
 import os
 from dataclasses import dataclass
-from typing import Optional
 
 
 @dataclass
 class BookingConfig:
     """Configuration for tennis court booking."""
-    
+
     # Court booking site details
     site_url: str
     username: str
     password: str
-    
+
     # Booking preferences
-    preferred_court: Optional[str] = None
-    preferred_time: Optional[str] = None
-    preferred_date: Optional[str] = None
-    
+    preferred_court: str | None = None
+    preferred_time: str | None = None
+    preferred_date: str | None = None
+
     # Retry settings
     max_retries: int = 3
     retry_delay_seconds: int = 5
-    
+
     @classmethod
     def from_env(cls) -> "BookingConfig":
         """Load configuration from environment variables."""

@@ -11,10 +11,7 @@ def sample_court_data():
         "name": "Court 1",
         "surface": "Hard",
         "indoor": False,
-        "available_slots": [
-            {"time": "18:00", "duration": 60},
-            {"time": "19:00", "duration": 60}
-        ]
+        "available_slots": [{"time": "18:00", "duration": 60}, {"time": "19:00", "duration": 60}],
     }
 
 
@@ -28,5 +25,5 @@ def sample_booking_response():
         "time": "18:00",
         "duration": 60,
         "status": "confirmed",
-        "confirmation_code": "ABC123"
+        "confirmation_code": "ABC123",
     }

@@ -6,7 +6,7 @@ import pytest
 @pytest.fixture(scope="session")
 def docker_services():
     """Fixture for Docker services used in integration tests.
-    
+
     This fixture can be used to start/stop mock services in Docker
     for integration testing.
     """
